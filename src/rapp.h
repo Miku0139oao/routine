@@ -734,17 +734,17 @@ FORCEINLINE LPCWSTR _r_app_getcopyright ()
 
 FORCEINLINE LPCWSTR _r_app_getdonate_url ()
 {
-	return L"https://github.com/henrypp/" APP_NAME_SHORT L"#donate";
+	return L"https://github.com/Miku0139oao/memredux";
 }
 
 FORCEINLINE LPCWSTR _r_app_getwebsite_url ()
 {
-	return L"https://github.com/henrypp/" APP_NAME_SHORT;
+	return L"https://github.com/Miku0139oao/memredux";
 }
 
 FORCEINLINE LPCWSTR _r_app_getupdate_url ()
 {
-	return L"https://raw.githubusercontent.com/henrypp/" APP_NAME_SHORT L"/master/VERSION";
+	return L"https://raw.githubusercontent.com/Miku0139oao/memredux/master/VERSION";
 }
 
 FORCEINLINE LPCWSTR _r_app_getversiontype ()
