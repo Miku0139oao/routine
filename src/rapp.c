@@ -1872,7 +1872,13 @@ PR_STRING _r_locale_getstring_ex (
 	}
 
 	if (!app_global.locale.table)
-		return NULL;
+	{
+		// no (or corrupted) language file loaded: fall back to the strings
+		// embedded in the executable instead of returning nothing (issue #249)
+		status = _r_res_loadstring (_r_sys_getimagebase (), uid, &value_string);
+
+		return NT_SUCCESS (status) ? value_string : NULL;
+	}
 
 	if (app_global.locale.current_name)
 	{
