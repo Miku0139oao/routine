@@ -463,7 +463,7 @@ PR_STRING _r_app_getconfigpath ()
 		}
 		else
 		{
-			status = _r_path_getknownfolder (&FOLDERID_RoamingAppData, 0, L"\\" APP_AUTHOR L"\\" APP_NAME L"\\" APP_NAME_SHORT L".ini", &string);
+			status = _r_path_getknownfolder (&FOLDERID_RoamingAppData, 0, APP_APPDATA_SUBPATH L"\\" APP_NAME_SHORT L".ini", &string);
 
 			if (SUCCEEDED (status))
 				cached_result = string;
@@ -569,7 +569,7 @@ PR_STRING _r_app_getprofiledirectory ()
 		}
 		else
 		{
-			_r_path_getknownfolder (&FOLDERID_RoamingAppData, 0, L"\\" APP_AUTHOR L"\\" APP_NAME, &cached_path);
+			_r_path_getknownfolder (&FOLDERID_RoamingAppData, 0, APP_APPDATA_SUBPATH, &cached_path);
 		}
 
 		_r_initonce_end (&init_once);
