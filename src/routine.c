@@ -9168,8 +9168,8 @@ NTSTATUS _r_sys_getmemoryinfo (
 
 		out_buffer->physical_memory.used_bytes = out_buffer->physical_memory.total_bytes - out_buffer->physical_memory.free_bytes;
 
-		out_buffer->physical_memory.percent = (ULONG)PR_CALC_PERCENTOF (out_buffer->physical_memory.used_bytes, out_buffer->physical_memory.total_bytes);
 		out_buffer->physical_memory.percent_f = PR_CALC_PERCENTOF (out_buffer->physical_memory.used_bytes, out_buffer->physical_memory.total_bytes);
+		out_buffer->physical_memory.percent = (ULONG)out_buffer->physical_memory.percent_f;
 	}
 
 	// file cache information
@@ -9181,8 +9181,8 @@ NTSTATUS _r_sys_getmemoryinfo (
 		out_buffer->system_cache.free_bytes = (ULONG64)sfci.PeakSize - (ULONG64)sfci.CurrentSize;
 		out_buffer->system_cache.used_bytes = sfci.CurrentSize;
 
-		out_buffer->system_cache.percent = (ULONG)PR_CALC_PERCENTOF (out_buffer->system_cache.used_bytes, out_buffer->system_cache.total_bytes);
 		out_buffer->system_cache.percent_f = PR_CALC_PERCENTOF (out_buffer->system_cache.used_bytes, out_buffer->system_cache.total_bytes);
+		out_buffer->system_cache.percent = (ULONG)out_buffer->system_cache.percent_f;
 	}
 
 	// page file information
@@ -9202,8 +9202,9 @@ NTSTATUS _r_sys_getmemoryinfo (
 
 	if (NT_SUCCESS (status))
 	{
-		// caclulate all pagefile size
-		pagefile = pagefiles->TotalSize ? pagefiles : NULL;
+		// calculate all pagefile size
+		// (do not skip a leading zero-sized entry; the next entries can still carry data)
+		pagefile = (pagefiles->TotalSize || pagefiles->NextEntryOffset) ? pagefiles : NULL;
 
 		while (pagefile)
 		{
@@ -9214,8 +9215,11 @@ NTSTATUS _r_sys_getmemoryinfo (
 			pagefile = pagefile->NextEntryOffset ? PTR_ADD_OFFSET (pagefile, pagefile->NextEntryOffset) : NULL;
 		}
 
-		out_buffer->page_file.percent = (ULONG)PR_CALC_PERCENTOF (out_buffer->page_file.used_bytes, out_buffer->page_file.total_bytes);
-		out_buffer->page_file.percent_f = PR_CALC_PERCENTOF (out_buffer->page_file.used_bytes, out_buffer->page_file.total_bytes);
+		// keep the percentage at zero when there is no pagefile (issue #262)
+		if (out_buffer->page_file.total_bytes)
+			out_buffer->page_file.percent_f = PR_CALC_PERCENTOF (out_buffer->page_file.used_bytes, out_buffer->page_file.total_bytes);
+
+		out_buffer->page_file.percent = (ULONG)out_buffer->page_file.percent_f;
 	}
 
 	_r_mem_free (pagefiles);
