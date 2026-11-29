@@ -77,11 +77,13 @@
 #define APP_SKIPUAC_NAME APP_NAME_SHORT L"Task"
 
 // application data subpath (roaming configuration and cache directories)
+#ifndef RC_INVOKED
 #if defined(APP_APPDATA_SUBPATH)
 // defined by the application
 #else
 #define APP_APPDATA_SUBPATH L"\\" APP_AUTHOR L"\\" APP_NAME
 #endif // APP_APPDATA_SUBPATH
+#endif // RC_INVOKED
 
 #if defined(APP_COMMENT)
 #pragma PR_PRINT_WARNING_DEFINE(APP_COMMENT)
