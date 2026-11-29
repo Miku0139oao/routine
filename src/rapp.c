@@ -3095,6 +3095,7 @@ VOID _r_show_aboutmessage (
 	TASKDIALOGCONFIG tdc = {0};
 	LPCWSTR str_title;
 	WCHAR str_content[512];
+	WCHAR str_version[256];
 
 	if (is_opened)
 		return;
@@ -3108,14 +3109,18 @@ VOID _r_show_aboutmessage (
 #pragma PR_PRINT_WARNING_UNDEFINED(IDS_ABOUT)
 #endif
 
+#if defined(IDS_ABOUT_VERSION)
+	_r_str_printf (str_version, RTL_NUMBER_OF (str_version), _r_locale_getstring (IDS_ABOUT_VERSION), _r_app_getversion (), _r_app_getversiontype (), _r_app_getarch ());
+#else
+	_r_str_printf (str_version, RTL_NUMBER_OF (str_version), L"Version %s %s, %" TEXT (PR_LONG) L"-bit (Unicode)", _r_app_getversion (), _r_app_getversiontype (), _r_app_getarch ());
+#endif
+
 	_r_str_printf (
 		str_content,
 		RTL_NUMBER_OF (str_content),
-		L"Version %s %s, %" TEXT (PR_LONG) L"-bit (Unicode)\r\n%s\r\n\r\n" \
+		L"%s\r\n%s\r\n\r\n" \
 		L"<a href=\"%s\">%s</a>",
-		_r_app_getversion (),
-		_r_app_getversiontype (),
-		_r_app_getarch (),
+		str_version,
 		_r_app_getcopyright (),
 		_r_app_getwebsite_url (),
 		_r_app_getwebsite_url ()
@@ -3144,7 +3149,11 @@ VOID _r_show_aboutmessage (
 #pragma PR_PRINT_WARNING_UNDEFINED(IDS_DONATE)
 #endif // IDS_DONATE
 
+#if defined(IDS_ABOUT_FOOTER)
+	tdc.pszFooter = _r_locale_getstring (IDS_ABOUT_FOOTER);
+#else
 	tdc.pszFooter = APP_ABOUT_FOOTER;
+#endif // IDS_ABOUT_FOOTER
 
 	_r_msg_taskdialog (&tdc, NULL, NULL, NULL);
 
